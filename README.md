@@ -125,6 +125,8 @@ plt.show()
 
 ### Model Family Examples
 
+Each figure shows five representative samples of one family at each layer count (from two to five layers, or three to five layers for the low- and high-velocity interlayer families), arranged in rows by layer count.
+
 <p align="center">
 <a href="fig/model_family_horizontal_strata.png"><img src="fig/model_family_horizontal_strata.png" alt="Horizontal strata model family across two to five layers" width="900"/></a>
 </p>
@@ -258,11 +260,11 @@ plt.show()
 <img src="fig/model_shot_gathers_part2.png" alt="Velocity models and four representative shot gathers for the last four families" width="1100"/>
 </p>
 
-The first figure covers horizontal strata, folded strata, low-velocity interlayers, and high-velocity interlayers; the second covers filled cavities, boulder clusters, scattered boulders, and undulating bedrock. Each column corresponds to one family. The first row shows the true 2D Vs model, and the following four rows show representative Shot 1–4. Each gather contains 150 receivers and the vertical velocity component `vy` over `0–1.0 s`. The brown–white–black amplitude scale ranges from `−3 × 10⁻⁷` to `+3 × 10⁻⁷`.
+The first figure covers horizontal strata, folded strata, low-velocity interlayers, and high-velocity interlayers; the second covers filled cavities, boulder clusters, scattered boulders, and undulating bedrock. Each column corresponds to one family. The first row shows the velocity model (labeled with its layer count), and the following four rows show representative Shot 1–4. Each gather contains 150 receivers and the vertical velocity component `vy` over `0–1.0 s`. The brown–white–black amplitude scale ranges from `−3 × 10⁻⁷` to `+3 × 10⁻⁷`.
 
 ### SurfFWI Inversion Results
 
-Comparison between the true 2D Vs models and the corresponding SurfFWI predictions for representative models from all eight geological families. The first figure covers the first four families (horizontal strata, folded strata, low-velocity interlayers, and high-velocity interlayers), and the second covers the last four families (filled cavities, boulder clusters, scattered boulders, and undulating bedrock):
+Comparison between the true 2D Vs models and the corresponding SurfFWI predictions for representative models from all eight geological families. In each figure, the upper row shows the true model and the lower row shows the SurfFWI prediction, with the MAE annotated in the corner of each prediction. The first figure covers the first four families (horizontal strata, folded strata, low-velocity interlayers, and high-velocity interlayers), and the second covers the last four families (filled cavities, boulder clusters, scattered boulders, and undulating bedrock):
 
 <p align="center">
 <img src="fig/inversion_results_part1.png" alt="SurfFWI inversion results for the first four geological families" width="960"/>
