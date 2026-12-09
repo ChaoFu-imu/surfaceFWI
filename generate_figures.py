@@ -26,7 +26,8 @@ matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
 import numpy as np
-from matplotlib.colors import LinearSegmentedColormap
+from matplotlib.colors import LinearSegmentedColormap, Normalize
+from matplotlib.ticker import FuncFormatter
 
 
 FAMILIES = [
@@ -40,9 +41,32 @@ FAMILIES = [
     ("起伏基岩", "undulating_bedrock"),
 ]
 
+FAMILY_DISPLAY = {
+    "水平地层": "Horizontal strata",
+    "褶皱地层": "Folded strata",
+    "低速夹层": "Low-velocity interlayer",
+    "高速夹层": "High-velocity interlayer",
+    "充填空洞": "Filled cavity",
+    "孤石群": "Boulder cluster",
+    "零散孤石": "Scattered boulders",
+    "起伏基岩": "Undulating bedrock",
+}
+
+SHOT_TITLE_DISPLAY = {
+    "水平地层": "Horizontal strata",
+    "褶皱地层": "Folded strata",
+    "低速夹层": "Low-velocity\ninterlayer",
+    "高速夹层": "High-velocity\ninterlayer",
+    "充填空洞": "Filled cavity",
+    "孤石群": "Boulder cluster",
+    "零散孤石": "Scattered boulders",
+    "起伏基岩": "Undulating bedrock",
+}
+
 AMPLITUDE_LIMIT = 3.0e-7
-VELOCITY_LIMIT = (160.0, 1300.0)
-REPRESENTATIVE_SHOTS = [0, 10, 19, 29]
+VELOCITY_LIMIT = (150.0, 1300.0)
+REPRESENTATIVE_SHOTS = [0, 10, 20, 29]
+REPRESENTATIVE_LAYERS = (2, 3, 4, 5)
 
 
 def parse_args() -> argparse.Namespace:
@@ -60,7 +84,7 @@ def parse_args() -> argparse.Namespace:
         default=Path(__file__).resolve().parent / "fig",
         help="Output directory (default: ./fig).",
     )
-    parser.add_argument("--dpi", type=int, default=180, help="PNG output DPI.")
+    parser.add_argument("--dpi", type=int, default=300, help="PNG output DPI.")
     return parser.parse_args()
 
 
@@ -110,10 +134,8 @@ def configure_style() -> None:
     plt.rcParams.update(
         {
             "font.sans-serif": [
-                "Microsoft YaHei",
-                "SimHei",
-                "Noto Sans CJK SC",
                 "DejaVu Sans",
+                "Arial",
             ],
             "axes.unicode_minus": False,
             "figure.facecolor": "white",
@@ -135,36 +157,100 @@ def draw_family_figures(
         if not family_rows:
             raise ValueError(f"Family not found in velocity metadata: {family}")
 
-        positions = evenly_spaced(list(range(len(family_rows))), 5)
-        selected = [family_rows[position] for position in positions]
+        layer_groups: dict[int, list[dict[str, str]]] = defaultdict(list)
+        for _, row in family_rows:
+            layer_count = int(row.get("n_layers", 0))
+            if layer_count > 0:
+                layer_groups[layer_count].append(row)
+        if not layer_groups:
+            raise ValueError(f"No layer-count metadata for family: {family}")
 
-        fig, axes = plt.subplots(1, 5, figsize=(13.0, 3.15), dpi=dpi)
-        fig.subplots_adjust(left=0.035, right=0.985, top=0.80, bottom=0.20, wspace=0.08)
+        layer_counts = sorted(layer_groups)
+        figure_height = 1.28 * len(layer_counts) + 1.65
+        fig, axes = plt.subplots(
+            len(layer_counts),
+            5,
+            figsize=(8.6, figure_height),
+            dpi=dpi,
+            squeeze=False,
+        )
         image = None
-        for panel, (_, row) in enumerate(selected):
-            array_index = int(row["index"])   # index 即数组行号 (global_index 已与 index 一致)
-            axes[panel].imshow(
-                velocity[array_index],
-                cmap="turbo",
-                vmin=VELOCITY_LIMIT[0],
-                vmax=VELOCITY_LIMIT[1],
-                interpolation="nearest",
-                aspect="auto",
-            )
-            axes[panel].set_xticks([])
-            axes[panel].set_yticks([])
-            axes[panel].set_title(
-                f"局部 {int(row['index'])}  |  {int(row.get('n_layers', 0))} 层",
-                fontsize=9,
-                pad=4,
-            )
-            image = axes[panel].images[0]
+        for row_index, layer_count in enumerate(layer_counts):
+            rows = layer_groups[layer_count]
+            positions = evenly_spaced(list(range(len(rows))), 5)
+            selected = [rows[position] for position in positions]
 
-        fig.suptitle(f"{family}模型家族示例", fontsize=15, fontweight="bold", y=0.97)
-        cax = fig.add_axes([0.26, 0.075, 0.48, 0.035])
-        colorbar = fig.colorbar(image, cax=cax, orientation="horizontal")
-        colorbar.set_label("横波速度 Vs (m/s)", fontsize=9, labelpad=3)
-        colorbar.ax.tick_params(labelsize=8, length=2)
+            for column_index, row in enumerate(selected):
+                array_index = int(row["index"])
+                axis = axes[row_index, column_index]
+                image = axis.imshow(
+                    velocity[array_index],
+                    cmap="turbo",
+                    vmin=VELOCITY_LIMIT[0],
+                    vmax=VELOCITY_LIMIT[1],
+                    interpolation="nearest",
+                    extent=(0, 150, 100, 0),
+                    aspect="auto",
+                )
+                axis.set_box_aspect(2 / 3)
+                axis.set_xticks([])
+                axis.set_yticks([])
+                for spine in axis.spines.values():
+                    spine.set_color("#555555")
+                    spine.set_linewidth(0.55)
+
+                if row_index == len(layer_counts) - 1:
+                    axis.set_xticks([0, 50, 100, 150])
+                    axis.set_xticklabels(["0", "50", "100", "150"], fontsize=6.5)
+                    axis.tick_params(axis="x", length=2, pad=1)
+                if column_index == 0:
+                    axis.set_yticks([0, 25, 50, 75, 100])
+                    axis.set_yticklabels(
+                        ["0", "25", "50", "75", "100"], fontsize=6.5
+                    )
+                    axis.tick_params(axis="y", length=2, pad=1)
+
+            axes[row_index, 0].set_ylabel(
+                f"{layer_count} layers\nDepth (m)",
+                fontsize=7.5,
+                rotation=90,
+                labelpad=3,
+            )
+
+        for column_index in range(5):
+            axes[0, column_index].set_title(
+                f"Sample {column_index + 1}",
+                fontsize=8.5,
+                pad=3,
+            )
+
+        fig.suptitle(
+            f"{FAMILY_DISPLAY[family]} model family",
+            fontsize=14,
+            y=0.985,
+        )
+        fig.text(
+            0.5,
+            0.018,
+            "Horizontal distance (m)",
+            ha="center",
+            va="bottom",
+            fontsize=9,
+        )
+        fig.subplots_adjust(
+            left=0.075,
+            right=0.86,
+            bottom=0.075,
+            top=0.86,
+            wspace=0.17,
+            hspace=0.12,
+        )
+        color_axis = fig.add_axes([0.885, 0.24, 0.016, 0.58])
+        colorbar = fig.colorbar(image, cax=color_axis)
+        colorbar.set_label("Vs (m/s)", fontsize=8.5, labelpad=4)
+        colorbar.set_ticks([200, 400, 600, 800, 1000, 1200])
+        colorbar.ax.tick_params(labelsize=7)
+        colorbar.outline.set_linewidth(0.55)
 
         path = out_dir / f"model_family_{slug}.png"
         fig.savefig(path, dpi=dpi, bbox_inches="tight")
@@ -191,44 +277,72 @@ def draw_shot_gather_composites(
         ],
     )
 
+    velocity_norm = Normalize(vmin=VELOCITY_LIMIT[0], vmax=VELOCITY_LIMIT[1])
+    amplitude_norm = Normalize(vmin=-AMPLITUDE_LIMIT, vmax=AMPLITUDE_LIMIT)
+
     for part, families in enumerate((FAMILIES[:4], FAMILIES[4:]), start=1):
-        width = 3.35 * len(families)
-        fig = plt.figure(figsize=(width, 11.0), dpi=dpi)
+        fig = plt.figure(figsize=(8.5, 9.8), dpi=dpi, facecolor="white")
         grid = fig.add_gridspec(
             5,
-            len(families),
-            left=0.075,
-            right=0.985,
-            top=0.90,
-            bottom=0.15,
-            wspace=0.08,
-            hspace=0.20,
-            height_ratios=[1.0, 1.15, 1.15, 1.15, 1.15],
+            4,
+            left=0.10,
+            right=0.90,
+            bottom=0.065,
+            top=0.95,
+            height_ratios=[1.0, 1.28, 1.28, 1.28, 1.28],
+            hspace=0.12,
+            wspace=0.13,
         )
         model_image = None
         shot_image = None
-        family_labels = []
+        row_axes = [[None for _ in range(4)] for _ in range(5)]
 
         for column, (family, _) in enumerate(families):
             family_rows = groups.get(family, [])
             if not family_rows:
                 raise ValueError(f"Family not found in shot metadata: {family}")
-            position, row = family_rows[0]
+
+            target_layers = REPRESENTATIVE_LAYERS[column]
+            matching_rows = [
+                (position, row)
+                for position, row in family_rows
+                if int(row.get("n_layers", 0)) == target_layers
+            ]
+            if not matching_rows:
+                raise ValueError(
+                    f"No {target_layers}-layer sample for family: {family}"
+                )
+            position, row = matching_rows[0]
             global_index = int(row["global_index"])
-            family_labels.append(family)
 
             model_ax = fig.add_subplot(grid[0, column])
+            row_axes[0][column] = model_ax
             model_image = model_ax.imshow(
                 velocity[global_index],
                 cmap="turbo",
-                vmin=VELOCITY_LIMIT[0],
-                vmax=VELOCITY_LIMIT[1],
+                norm=velocity_norm,
                 interpolation="nearest",
+                origin="upper",
+                extent=(0, 150, 100, 0),
                 aspect="auto",
             )
-            model_ax.set_title(family, fontsize=12, fontweight="bold", pad=8)
-            model_ax.set_xticks([])
-            model_ax.set_yticks([])
+            model_ax.set_box_aspect(1.0)
+            model_ax.set_xlim(0, 150)
+            model_ax.set_ylim(100, 0)
+            model_ax.set_title(
+                f"{SHOT_TITLE_DISPLAY[family]}\n{target_layers} layers",
+                fontsize=10,
+                fontweight="bold",
+                pad=5,
+                linespacing=1.0,
+            )
+            model_ax.set_xticks([0, 50, 100, 150])
+            model_ax.set_yticks([0, 25, 50, 75, 100])
+            model_ax.tick_params(labelsize=7.8, length=2.2, pad=1.6)
+            if column != 0:
+                model_ax.set_yticklabels([])
+            else:
+                model_ax.set_ylabel("Depth (m)", fontsize=8, labelpad=3)
 
             if len(shot_gathers) <= position:
                 raise ValueError(
@@ -237,58 +351,79 @@ def draw_shot_gather_composites(
                 )
             for row_number, shot_index in enumerate(REPRESENTATIVE_SHOTS, start=1):
                 shot_ax = fig.add_subplot(grid[row_number, column])
+                row_axes[row_number][column] = shot_ax
                 shot_image = shot_ax.imshow(
-                    shot_gathers[position, shot_index],
+                    shot_gathers[position, shot_index].T,
                     cmap=shot_cmap,
-                    vmin=-AMPLITUDE_LIMIT,
-                    vmax=AMPLITUDE_LIMIT,
+                    norm=amplitude_norm,
                     interpolation="nearest",
+                    origin="upper",
                     aspect="auto",
                     extent=[0, 150, 1.0, 0.0],
                 )
-                if row_number == 1:
-                    shot_ax.set_xlabel("偏移距 (m)", fontsize=8, labelpad=2)
-                    shot_ax.tick_params(axis="x", labelsize=7, length=2, pad=1)
+                shot_ax.set_box_aspect(1.28)
+                shot_ax.set_xlim(0, 150)
+                shot_ax.set_ylim(1.0, 0.0)
+                shot_ax.set_xticks([0, 50, 100, 150])
+                shot_ax.set_yticks([0.0, 0.5, 1.0])
+                shot_ax.tick_params(labelsize=7.2, length=2, pad=1.5)
+                if row_number != 4:
+                    shot_ax.set_xticklabels([])
+                if column != 0:
+                    shot_ax.set_yticklabels([])
                 else:
-                    shot_ax.set_xticks([])
-                shot_ax.set_yticks([0.0, 0.25, 0.50, 0.75, 1.0])
-                shot_ax.tick_params(axis="y", labelsize=7, length=2, pad=1)
-                if column == 0:
-                    shot_ax.set_ylabel(
-                        f"第 {shot_index} 炮",
-                        fontsize=9,
-                        fontweight="bold",
-                        labelpad=4,
-                    )
+                    shot_ax.set_ylabel("Time (s)", fontsize=7.5, labelpad=3)
+                for spine in shot_ax.spines.values():
+                    spine.set_color("#404040")
+                    spine.set_linewidth(0.6)
 
-        fig.text(
-            0.035,
-            0.744,
-            "真实 Vs 模型",
-            rotation=90,
-            ha="center",
-            va="center",
-            fontsize=10,
-            fontweight="bold",
+        for row_number, label in enumerate(
+            ["Velocity model", "Shot 1", "Shot 2", "Shot 3", "Shot 4"]
+        ):
+            box = row_axes[row_number][0].get_position(fig)
+            fig.text(
+                0.035,
+                (box.y0 + box.y1) / 2,
+                label,
+                ha="center",
+                va="center",
+                rotation=90,
+                fontsize=8.5,
+                fontweight="bold",
+            )
+
+        model_box = row_axes[0][3].get_position(fig)
+        first_shot = row_axes[1][3].get_position(fig)
+        last_shot = row_axes[4][3].get_position(fig)
+
+        velocity_cax = fig.add_axes(
+            [0.925, model_box.y0 + 0.01, 0.012, model_box.height - 0.02]
         )
-        fig.suptitle(
-            f"典型速度模型与面波炮集（竖向分量，第 {part} 组）",
-            fontsize=16,
-            fontweight="bold",
-            y=0.97,
+        velocity_bar = fig.colorbar(
+            model_image,
+            cax=velocity_cax,
+            ticks=[200, 400, 600, 800, 1000, 1200],
         )
+        velocity_bar.set_label("Vs (m/s)", fontsize=7.6, labelpad=3)
+        velocity_bar.ax.tick_params(labelsize=6.8, length=2)
 
-        vcax = fig.add_axes([0.14, 0.065, 0.30, 0.018])
-        vcb = fig.colorbar(model_image, cax=vcax, orientation="horizontal")
-        vcb.set_label("Vs (m/s)", fontsize=8, labelpad=2)
-        vcb.ax.tick_params(labelsize=7, length=2)
-
-        acax = fig.add_axes([0.55, 0.065, 0.30, 0.018])
-        acb = fig.colorbar(shot_image, cax=acax, orientation="horizontal")
-        acb.set_label(r"振幅 vy（$\times10^{-7}$）", fontsize=8, labelpad=2)
-        acb.set_ticks([-AMPLITUDE_LIMIT, 0, AMPLITUDE_LIMIT])
-        acb.set_ticklabels(["-3", "0", "+3"])
-        acb.ax.tick_params(labelsize=7, length=2)
+        amplitude_cax = fig.add_axes(
+            [0.925, last_shot.y0, 0.012, first_shot.y1 - last_shot.y0]
+        )
+        amplitude_bar = fig.colorbar(
+            plt.cm.ScalarMappable(norm=amplitude_norm, cmap=shot_cmap),
+            cax=amplitude_cax,
+            ticks=[-AMPLITUDE_LIMIT, 0, AMPLITUDE_LIMIT],
+        )
+        amplitude_bar.ax.yaxis.set_major_formatter(
+            FuncFormatter(lambda value, _: f"{value / 1e-7:+.0f}")
+        )
+        amplitude_bar.set_label(
+            r"Amplitude ($\times10^{-7}$)",
+            fontsize=7.6,
+            labelpad=3,
+        )
+        amplitude_bar.ax.tick_params(labelsize=6.8, length=2)
 
         path = out_dir / f"model_shot_gathers_part{part}.png"
         fig.savefig(path, dpi=dpi, bbox_inches="tight")
@@ -304,54 +439,83 @@ def draw_inversion_results(
     dpi: int,
 ) -> None:
     groups = grouped_rows(shot_rows)
-    fig, axes = plt.subplots(2, 8, figsize=(17.0, 4.9), dpi=dpi)
-    fig.subplots_adjust(
-        left=0.055, right=0.985, top=0.80, bottom=0.20, wspace=0.07, hspace=0.28
-    )
+    for part, families in enumerate((FAMILIES[:4], FAMILIES[4:]), start=1):
+        fig, axes = plt.subplots(2, 4, figsize=(9.2, 4.9), dpi=dpi)
+        fig.subplots_adjust(
+            left=0.055,
+            right=0.985,
+            top=0.80,
+            bottom=0.20,
+            wspace=0.07,
+            hspace=0.28,
+        )
 
-    image = None
-    for column, (family, _) in enumerate(FAMILIES):
-        family_rows = groups.get(family, [])
-        if not family_rows:
-            raise ValueError(f"Family not found in shot metadata: {family}")
-        position, row = family_rows[0]
-        global_index = int(row["global_index"])
-        truth = np.asarray(velocity[global_index], dtype=np.float32)
-        prediction = np.asarray(inversion[position], dtype=np.float32)
-        mae = float(np.mean(np.abs(prediction - truth)))
+        image = None
+        for column, (family, _) in enumerate(families):
+            family_rows = groups.get(family, [])
+            if not family_rows:
+                raise ValueError(f"Family not found in shot metadata: {family}")
+            position, row = family_rows[0]
+            global_index = int(row["global_index"])
+            truth = np.asarray(velocity[global_index], dtype=np.float32)
+            prediction = np.asarray(inversion[position], dtype=np.float32)
+            mae = float(np.mean(np.abs(prediction - truth)))
 
-        axes[0, column].set_title(family, fontsize=11, fontweight="bold", pad=7)
-        for row_number, values in enumerate((truth, prediction)):
-            ax = axes[row_number, column]
-            image = ax.imshow(
-                values,
-                cmap="turbo",
-                vmin=VELOCITY_LIMIT[0],
-                vmax=VELOCITY_LIMIT[1],
-                interpolation="nearest",
-                aspect="auto",
+            axes[0, column].set_title(
+                FAMILY_DISPLAY[family],
+                fontsize=11,
+                fontweight="bold",
+                pad=7,
             )
-            ax.set_xticks([])
-            ax.set_yticks([])
+            for row_number, values in enumerate((truth, prediction)):
+                ax = axes[row_number, column]
+                image = ax.imshow(
+                    values,
+                    cmap="turbo",
+                    vmin=VELOCITY_LIMIT[0],
+                    vmax=VELOCITY_LIMIT[1],
+                    interpolation="nearest",
+                    origin="upper",
+                    extent=(0, 150, 100, 0),
+                    aspect="auto",
+                )
+                ax.set_box_aspect(2 / 3)
+                ax.set_xlim(0, 150)
+                ax.set_ylim(100, 0)
+                ax.set_xticks([0, 50, 100, 150])
+                ax.set_yticks([0, 25, 50, 75, 100])
+                ax.tick_params(labelsize=8, length=2.5, pad=2)
+                if row_number == 1:
+                    ax.set_xlabel(
+                        "Horizontal distance (m)",
+                        fontsize=8.5,
+                        labelpad=3,
+                    )
+                if column == 0:
+                    ax.set_ylabel("Depth (m)", fontsize=8.5, labelpad=3)
 
-        axes[0, column].set_xlabel("真实模型", fontsize=9, labelpad=3)
-        axes[1, column].set_xlabel(f"SurfFWI  |  MAE {mae:.1f}", fontsize=9, labelpad=3)
+            axes[0, column].set_xlabel("True model", fontsize=9, labelpad=3)
+            axes[1, column].set_xlabel(
+                f"SurfFWI  |  MAE {mae:.1f}",
+                fontsize=9,
+                labelpad=3,
+            )
 
-    fig.suptitle(
-        "SurfFWI 二维横波速度反演结果",
-        fontsize=16,
-        fontweight="bold",
-        y=0.965,
-    )
-    cax = fig.add_axes([0.32, 0.075, 0.36, 0.025])
-    colorbar = fig.colorbar(image, cax=cax, orientation="horizontal")
-    colorbar.set_label("横波速度 Vs (m/s)", fontsize=9, labelpad=3)
-    colorbar.ax.tick_params(labelsize=8, length=2)
+        fig.suptitle(
+            "SurfFWI 2D shear-wave velocity inversion results",
+            fontsize=16,
+            fontweight="bold",
+            y=0.965,
+        )
+        cax = fig.add_axes([0.32, 0.075, 0.36, 0.025])
+        colorbar = fig.colorbar(image, cax=cax, orientation="horizontal")
+        colorbar.set_label("Shear-wave velocity Vs (m/s)", fontsize=9, labelpad=3)
+        colorbar.ax.tick_params(labelsize=8, length=2)
 
-    path = out_dir / "inversion_results.png"
-    fig.savefig(path, dpi=dpi, bbox_inches="tight")
-    plt.close(fig)
-    print(f"generated: {path.name}")
+        path = out_dir / f"inversion_results_part{part}.png"
+        fig.savefig(path, dpi=dpi, bbox_inches="tight")
+        plt.close(fig)
+        print(f"generated: {path.name}")
 
 
 def main() -> None:

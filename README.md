@@ -6,7 +6,7 @@
 
 *Abstract*: For urban underground space exploration, we summarize six types of typical adverse geological bodies. On this basis, we propose a deep-learning-based full-waveform inversion method for seismic data that incorporates the learning of surface-wave dispersion characteristics.
 
-# Overview
+# :star: Overview
 
 ## Limitations of Existing Methods
 
@@ -31,7 +31,7 @@
 | Adverse geological body | Filled cavity / Boulder cluster / Scattered boulders | Anomalous body structures |
 | Adverse geological body | Undulating bedrock | Undulating interface structure |
 
-# File Description
+# :rocket: File Description
 
 - `forward.py`: forward-modeling script that converts a 2D Vs model into surface-wave shot gathers using Deepwave elastic modeling.
 - `SurfFWI.pt`: SurfFWI network parameters (approximately 13.6M parameters).
@@ -41,9 +41,11 @@
 - `fig/`: example figures used in this README.
 - `generate_figures.py`: script that regenerates all figures referenced by this README.
 
-> **Note**: This repository releases the network parameters (`SurfFWI.pt`) and dataset. The network architecture and training implementation are not publicly released.
+> :boom: **Note**: This repository releases the network parameters (`SurfFWI.pt`) and dataset. The network architecture and training implementation are not publicly released.
 
-# Example
+# :hotsprings: Example
+
+## Loading the dataset
 
 Load the SurfFWI dataset and inspect its dimensions:
 
@@ -66,6 +68,8 @@ Expected output:
 > Sample dimensions: 100 x 150
 
 > Vs range: [160.1, 1299.8]
+
+## Inspecting dataset statistics
 
 Inspect the dataset statistics:
 
@@ -99,6 +103,8 @@ Expected output:
 
 > Undulating bedrock: 2000 samples
 
+## Visualizing representative velocity models
+
 Visualize representative velocity models:
 
 ```python
@@ -109,7 +115,7 @@ vel = np.load('shield_15000.npy', mmap_mode='r')
 fig, axes = plt.subplots(2, 4, figsize=(13, 4.6))
 
 for i, ax in enumerate(axes.ravel()):
-    ax.imshow(vel[i], cmap='turbo', aspect='equal', vmin=160, vmax=1300)
+    ax.imshow(vel[i], cmap='turbo', aspect='equal', vmin=150, vmax=1300)
     ax.set_xticks([])
     ax.set_yticks([])
 
@@ -120,35 +126,35 @@ plt.show()
 ### Model Family Examples
 
 <p align="center">
-<a href="fig/model_family_horizontal_strata.png"><img src="fig/model_family_horizontal_strata.png" alt="Horizontal strata model family" width="900"/></a>
+<a href="fig/model_family_horizontal_strata.png"><img src="fig/model_family_horizontal_strata.png" alt="Horizontal strata model family across two to five layers" width="900"/></a>
 </p>
 
 <p align="center">
-<a href="fig/model_family_folded_strata.png"><img src="fig/model_family_folded_strata.png" alt="Folded strata model family" width="900"/></a>
+<a href="fig/model_family_folded_strata.png"><img src="fig/model_family_folded_strata.png" alt="Folded strata model family across two to five layers" width="900"/></a>
 </p>
 
 <p align="center">
-<a href="fig/model_family_low_velocity_interlayer.png"><img src="fig/model_family_low_velocity_interlayer.png" alt="Low-velocity interlayer model family" width="900"/></a>
+<a href="fig/model_family_low_velocity_interlayer.png"><img src="fig/model_family_low_velocity_interlayer.png" alt="Low-velocity interlayer model family across two to five layers" width="900"/></a>
 </p>
 
 <p align="center">
-<a href="fig/model_family_high_velocity_interlayer.png"><img src="fig/model_family_high_velocity_interlayer.png" alt="High-velocity interlayer model family" width="900"/></a>
+<a href="fig/model_family_high_velocity_interlayer.png"><img src="fig/model_family_high_velocity_interlayer.png" alt="High-velocity interlayer model family across two to five layers" width="900"/></a>
 </p>
 
 <p align="center">
-<a href="fig/model_family_filled_cavity.png"><img src="fig/model_family_filled_cavity.png" alt="Filled cavity model family" width="900"/></a>
+<a href="fig/model_family_filled_cavity.png"><img src="fig/model_family_filled_cavity.png" alt="Filled cavity model family across two to five layers" width="900"/></a>
 </p>
 
 <p align="center">
-<a href="fig/model_family_boulder_cluster.png"><img src="fig/model_family_boulder_cluster.png" alt="Boulder cluster model family" width="900"/></a>
+<a href="fig/model_family_boulder_cluster.png"><img src="fig/model_family_boulder_cluster.png" alt="Boulder cluster model family across two to five layers" width="900"/></a>
 </p>
 
 <p align="center">
-<a href="fig/model_family_scattered_boulders.png"><img src="fig/model_family_scattered_boulders.png" alt="Scattered boulders model family" width="900"/></a>
+<a href="fig/model_family_scattered_boulders.png"><img src="fig/model_family_scattered_boulders.png" alt="Scattered boulders model family across two to five layers" width="900"/></a>
 </p>
 
 <p align="center">
-<a href="fig/model_family_undulating_bedrock.png"><img src="fig/model_family_undulating_bedrock.png" alt="Undulating bedrock model family" width="900"/></a>
+<a href="fig/model_family_undulating_bedrock.png"><img src="fig/model_family_undulating_bedrock.png" alt="Undulating bedrock model family across two to five layers" width="900"/></a>
 </p>
 
 ### Deepwave Forward Modeling
@@ -245,24 +251,28 @@ plt.show()
 ```
 
 <p align="center">
-<img src="fig/model_shot_gathers_part1.png" alt="Velocity models and shot gathers for the first four families" width="1100"/>
+<img src="fig/model_shot_gathers_part1.png" alt="Velocity models and four representative shot gathers for the first four families" width="1100"/>
 </p>
 
 <p align="center">
-<img src="fig/model_shot_gathers_part2.png" alt="Velocity models and shot gathers for the last four families" width="1100"/>
+<img src="fig/model_shot_gathers_part2.png" alt="Velocity models and four representative shot gathers for the last four families" width="1100"/>
 </p>
 
-The two figures use geological families as columns. The first row shows the true 2D Vs model, and the following four rows show four representative shot gathers. Each gather contains 150 receivers and the vertical velocity component `vy` over `0–1.0 s`.
+The first figure covers horizontal strata, folded strata, low-velocity interlayers, and high-velocity interlayers; the second covers filled cavities, boulder clusters, scattered boulders, and undulating bedrock. Each column corresponds to one family. The first row shows the true 2D Vs model, and the following four rows show representative Shot 1–4. Each gather contains 150 receivers and the vertical velocity component `vy` over `0–1.0 s`. The brown–white–black amplitude scale ranges from `−3 × 10⁻⁷` to `+3 × 10⁻⁷`.
 
 ### SurfFWI Inversion Results
 
 Comparison between the true 2D Vs models and the corresponding SurfFWI predictions for representative models from all eight geological families:
 
 <p align="center">
-<img src="fig/inversion_results.png" alt="SurfFWI inversion results" width="960"/>
+<img src="fig/inversion_results_part1.png" alt="SurfFWI inversion results for the first four geological families" width="960"/>
 </p>
 
-# Download
+<p align="center">
+<img src="fig/inversion_results_part2.png" alt="SurfFWI inversion results for the last four geological families" width="960"/>
+</p>
+
+# :arrow_down: Download
 
 The `shield_15000.npy` dataset is approximately 900 MB and exceeds GitHub's file-size limit. Download it from:
 
@@ -270,7 +280,7 @@ The `shield_15000.npy` dataset is approximately 900 MB and exceeds GitHub's file
 
 After downloading, place `shield_15000.npy` in the repository root.
 
-# Installation
+# :wrench: Installation
 
 ```bash
 git clone https://github.com/your-username/surffwi
@@ -280,7 +290,7 @@ pip install -r requirements.txt
 
 > **Note**: The data and index paths in `forward.py` and `notebooks/` are intentionally left blank. Fill in the paths to `shield_15000.npy`, `shield_15000_meta.csv`, and other required files according to the comments in the scripts and notebooks.
 
-# Reproducing the README Figures
+# :computer: Reproducing the README Figures
 
 All figures referenced by this README can be regenerated from the velocity dataset, the 56 representative shot gathers, and the corresponding SurfFWI inversion results:
 
@@ -296,11 +306,11 @@ python generate_figures.py --data-dir /path/to/data
 
 Generated images are written to `./fig`.
 
-# Verified Operating Systems
+# :white_check_mark: Verified Operating Systems
 
 macOS, Linux, and Windows. Forward modeling with Deepwave supports both CUDA and CPU execution.
 
-# Reference
+# :memo: Reference
 
 If you use this dataset or the released network parameters, please cite:
 
@@ -315,11 +325,11 @@ If you use this dataset or the released network parameters, please cite:
 }
 ```
 
-# License
+# :scroll: License
 
 MIT License
 
-# Maintainer
+# :sunrise_over_mountains: Maintainer
 
 SurfFWI Development Team
 
