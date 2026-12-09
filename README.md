@@ -251,11 +251,11 @@ plt.show()
 ```
 
 <p align="center">
-<img src="fig/model_shot_gathers_part1.png" alt="Velocity models and four representative shot gathers for the first four families" width="1100"/>
+<img src="fig/inversion_results_part1.png" alt="Velocity models and four representative shot gathers for the first four families" width="1100"/>
 </p>
 
 <p align="center">
-<img src="fig/model_shot_gathers_part2.png" alt="Velocity models and four representative shot gathers for the last four families" width="1100"/>
+<img src="fig/inversion_results_part2.png" alt="Velocity models and four representative shot gathers for the last four families" width="1100"/>
 </p>
 
 The first figure covers horizontal strata, folded strata, low-velocity interlayers, and high-velocity interlayers; the second covers filled cavities, boulder clusters, scattered boulders, and undulating bedrock. Each column corresponds to one family. The first row shows the true 2D Vs model, and the following four rows show representative Shot 1–4. Each gather contains 150 receivers and the vertical velocity component `vy` over `0–1.0 s`. The brown–white–black amplitude scale ranges from `−3 × 10⁻⁷` to `+3 × 10⁻⁷`.
