@@ -291,8 +291,7 @@ After downloading:
 
 # :desktop_computer: Requirements
 
-Hardware requirements: A multi-core CPU with a CUDA-compatible GPU (recommended for training/inference with PyTorch).
-
+Hardware requirements:A multi-core CPU with a CUDA-compatible GPU (recommended for training/inference with PyTorch).
 Program language: Python 3.11
 
 Software required: NumPy, SciPy, PyTorch (with CUDA), Matplotlib, Deepwave.
