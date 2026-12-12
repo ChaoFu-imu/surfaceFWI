@@ -302,12 +302,15 @@ Program size: approximately 55 MB (network parameters).
 # :wrench: Installation
 
 ```bash
-git clone https://github.com/your-username/surffwi
-cd surffwi
+git clone https://github.com/ChaoFu-imu/surfaceFWI.git
+cd surfaceFWI
+python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-> **Note**: The data and index paths in `forward.py` and `notebooks/` are intentionally left blank. Fill in the paths to `shield_15000.npy`, `shield_15000_meta.csv`, and other required files according to the comments in the scripts and notebooks.
+> **Note**: `forward.py` and the notebooks contain intentionally empty data paths.
+> Before running them, set the paths to the downloaded velocity dataset, metadata
+> file, shot-gather directory, and model checkpoint.
 
 # :computer: Reproducing the README Figures
 
