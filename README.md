@@ -312,27 +312,4 @@ Generated images are written to `./fig`.
 
 macOS, Linux, and Windows. Forward modeling with Deepwave supports both CUDA and CPU execution.
 
-# :memo: Reference
-
-If you use this dataset or the released network parameters, please cite:
-
-<!-- TODO: Add the citation after publication. -->
-
-```bibtex
-@Article{surffwi,
-  author  = {...},
-  title   = {SurfFWI: ...},
-  journal = {...},
-  year    = {2026},
-}
-```
-
-# :scroll: License
-
-MIT License
-
-# :sunrise_over_mountains: Maintainer
-
-SurfFWI Development Team
-
-For questions about the dataset, network parameters, or scripts, please open an issue in this repository.
+ters, or scripts, please open an issue in this repository.
