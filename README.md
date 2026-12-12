@@ -1,6 +1,6 @@
 # SurfFWI: Data-Driven Surface-Wave Full-Waveform Inversion for Urban Underground Space
 
-![](https://img.shields.io/badge/Dataset-v1.0-blue.svg) ![](https://img.shields.io/badge/PyTorch-1.x-green.svg) ![](https://img.shields.io/badge/Python-3.8+-blue.svg)
+![](https://img.shields.io/badge/Dataset-v1.0-blue.svg) ![](https://img.shields.io/badge/PyTorch-1.x-green.svg) ![](https://img.shields.io/badge/Python-3.11-blue.svg)
 
 **SurfFWI** is a data-driven full-waveform inversion method for shallow surface-wave exploration. It uses an end-to-end deep neural network to reconstruct a 2D shear-wave velocity (Vs) model directly from multi-shot surface-wave records. The method avoids the information loss and lack of lateral coupling in conventional 1D dispersion inversion, as well as the null-space and non-uniqueness issues of physics-based full-waveform inversion. The resulting inversion is fast, operating at second-level latency, while maintaining high accuracy.
 
@@ -276,11 +276,28 @@ Comparison between the true 2D Vs models and the corresponding SurfFWI predictio
 
 # :arrow_down: Download
 
-The `shield_15000.npy` dataset is approximately 900 MB and exceeds GitHub's file-size limit. Download it from:
+The velocity dataset, Deepwave-generated surface-wave shot gathers, and
+pretrained SurfFWI network parameters are available from Zenodo:
 
-- Dataset URL: `https://your-download-link` <!-- TODO: Add the Zenodo link. -->
+- Zenodo repository: <https://zenodo.org/uploads/25028605>
 
-After downloading, place `shield_15000.npy` in the repository root.
+This Zenodo record is used for files that exceed GitHub's file-size limit.
+After downloading:
+
+- Place `shield_15000.npy`, `shield_15000_meta.csv`, and `SurfFWI.pt` in the
+  repository root.
+- Place the Deepwave-generated surface-wave shot gathers in the directory used
+  by `DATA_DIR` in the notebooks.
+
+# :desktop_computer: Requirements
+
+Hardware requirements: A multi-core CPU with a CUDA-compatible GPU (recommended for training/inference with PyTorch).
+
+Program language: Python 3.11
+
+Software required: NumPy, SciPy, PyTorch (with CUDA), Matplotlib, Deepwave.
+
+Program size: approximately 55 MB (network parameters).
 
 # :wrench: Installation
 
@@ -312,4 +329,27 @@ Generated images are written to `./fig`.
 
 macOS, Linux, and Windows. Forward modeling with Deepwave supports both CUDA and CPU execution.
 
-ters, or scripts, please open an issue in this repository.
+# :memo: Reference
+
+If you use this dataset or the released network parameters, please cite:
+
+<!-- TODO: Add the citation after publication. -->
+
+```bibtex
+@Article{surffwi,
+  author  = {...},
+  title   = {SurfFWI: ...},
+  journal = {...},
+  year    = {2026},
+}
+```
+
+# :scroll: License
+
+MIT License
+
+# :sunrise_over_mountains: Maintainer
+
+SurfFWI Development Team
+
+For questions about the dataset, network parameters, or scripts, please open an issue in this repository.
