@@ -34,14 +34,14 @@
 # :rocket: File Description
 
 - `forward.py`: forward-modeling script that converts a 2D Vs model into surface-wave shot gathers using Deepwave elastic modeling.
-- `SurfFWI.pt`: SurfFWI network parameters (approximately 13.6M parameters).
+- `SurfaceFWI.pt`: SurfaceFWI network parameters (approximately 13.6M parameters).
 - `shield_15000.npy`: shallow Vs dataset for urban underground space (15,000 models, each of shape `100 × 150`).
 - `shield_15000_meta.csv`: dataset metadata (`index / family / global_index / n_layers`).
 - `notebooks/`: reference notebooks for training and test evaluation.
 - `fig/`: example figures used in this README.
 - `generate_figures.py`: script that regenerates all figures referenced by this README.
 
-> :boom: **Note**: This repository releases the network parameters (`SurfFWI.pt`) and dataset. The network architecture and training implementation are not publicly released.
+> :boom: **Note**: This repository releases the network parameters (`SurfaceFWI.pt`) and dataset. The network architecture and training implementation are not publicly released.
 
 # :hotsprings: Example
 
@@ -276,18 +276,18 @@ Comparison between the true 2D Vs models and the corresponding SurfFWI predictio
 
 # :arrow_down: Download
 
-The velocity dataset, Deepwave-generated surface-wave shot gathers, and
-pretrained SurfFWI network parameters are available from Zenodo:
+The velocity dataset and pretrained SurfaceFWI network parameters are available from Zenodo:
 
 - Zenodo repository: <https://zenodo.org/uploads/25028605>
 
 This Zenodo record is used for files that exceed GitHub's file-size limit.
 After downloading:
+> **Note**: The Deepwave forward-modeled shot gathers (`shotgather_*_vy.npy`,
+> approximately 135 GB in total) are too large to upload. Generate them from
+> the velocity models using `forward.py`.
 
 - Place `shield_15000.npy`, `shield_15000_meta.csv`, and `SurfFWI.pt` in the
   repository root.
-- Place the Deepwave-generated surface-wave shot gathers in the directory used
-  by `DATA_DIR` in the notebooks.
 
 # :desktop_computer: Requirements
 
@@ -313,7 +313,7 @@ pip install -r requirements.txt
 
 # :computer: Reproducing the README Figures
 
-All figures referenced by this README can be regenerated from the velocity dataset, the 56 representative shot gathers, and the corresponding SurfFWI inversion results:
+All figures referenced by this README can be regenerated from the velocity dataset, the 56 representative shot gathers, and the corresponding SurfaceFWI inversion results:
 
 ```bash
 python generate_figures.py
