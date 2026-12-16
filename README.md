@@ -282,8 +282,7 @@ The velocity dataset and pretrained SurfaceFWI network parameters are available 
 
 This Zenodo record is used for files that exceed GitHub's file-size limit.
 After downloading:
-> **Note**: The Deepwave forward-modeled shot gathers (`shotgather_*_vy.npy`,
-> approximately 135 GB in total) are too large to upload. Generate them from
+> **Note**: The Deepwave forward-modeled shot gathers (approximately 135 GB in total) are too large to upload. Generate them from
 > the velocity models using `forward.py`.
 
 - Place `shield_15000.npy`, `shield_15000_meta.csv`, and `SurfFWI.pt` in the
